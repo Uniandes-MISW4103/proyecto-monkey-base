@@ -44,6 +44,18 @@ const cssSelectorPath = (element) => {
 };
 
 /**
+ * The visible elements among a selector's matches (or a jQuery set) in the application's document.
+ * @param {Window} win the application's window
+ * @param {string|JQuery} elements a selector or the elements to filter
+ * @returns {JQuery} the elements that are not hidden
+ */
+const visible = (win, elements) =>
+  Cypress.$(elements, win.document).filter(
+    (_i, element) =>
+      !Cypress.dom.isHidden(element) && win.getComputedStyle(element).display !== "none"
+  );
+
+/**
  * Custom Cypress command to generate a random position within the viewport.
  * @param {function} getRandomInt function that generates a random integer
  * @returns {Cypress.Chainable<{x: number, y: number}>} A wrapped object with (x,y) coordinates.
@@ -58,14 +70,12 @@ Cypress.Commands.add(
     state.pos.x = randomFn(0, state.viewport.w);
     state.pos.y = randomFn(0, state.viewport.h);
     const element = win.document.elementFromPoint(state.pos.x, state.pos.y);
-    let target = cssSelectorPath(element);
-    const candidate = target
-      ? cy.get(target).then(($candidates) => {
-          return $candidates
-            .filter((_i, candidate) => !Cypress.dom.isHidden(candidate))
-            .first();
-        })
-      : undefined;
+    const target = cssSelectorPath(element);
+    // With no visible element at the position, the click goes to the position itself.
+    const candidate =
+      target && visible(win, target).length
+        ? cy.get(target).then(($candidates) => visible(win, $candidates).first())
+        : undefined;
 
     return cy.wrap({
       element: candidate,
@@ -80,20 +90,11 @@ Cypress.Commands.add("rClickable", { prevSubject: "window" }, (win, randomFn) =>
   const target = tags[randomFn(0, tags.length - 1)];
   const type = `Clickable ${target} Element`;
 
-  if (!Cypress.$(target).length) return cy.wrap({ element: null, type });
+  if (!visible(win, target).length) return cy.wrap({ element: null, type });
 
   const element = cy.get(target).then(($candidates) => {
-    const $visibleCandidates = $candidates.filter((_i, $c) => {
-      const isHidden = Cypress.dom.isHidden($c);
-      const display = win.getComputedStyle($c).display;
-      return !isHidden && display !== "none";
-    });
-
-    const candidate = $visibleCandidates.length
-      ? $visibleCandidates[randomFn(0, $visibleCandidates.length - 1)]
-      : undefined;
-
-    return candidate;
+    const $visibleCandidates = visible(win, $candidates);
+    return $visibleCandidates.eq(randomFn(0, $visibleCandidates.length - 1));
   });
 
   return cy.wrap({ element, type });
