@@ -39,6 +39,30 @@ npm run monkey:prepare
 Para cambiar parámetros sin editar la configuración, ejecuten desde la carpeta del módulo, por
 ejemplo `npx cypress run --expose seed=12345`.
 
+## Semillas del equipo
+
+`semillas.json` tiene una semilla por integrante, cada una con su nombre:
+
+```json
+[
+  { "semilla": 2027, "integrante": "Laura Gómez" },
+  { "semilla": 31, "integrante": "Andrés Pérez" }
+]
+```
+
+Para ejecutar el monkey con una de ellas, desde la carpeta del módulo:
+`npx cypress run --expose seed=2027`. La ejecución registra la semilla en `config.seed` de su
+`summary.json`.
+
+## Cambios al código base
+
+Cada archivo del módulo que agreguen, modifiquen o eliminen respecto al código base va en esta tabla,
+con qué cambiaron y su propósito. `README.md` y `semillas.json` no se listan.
+
+| Archivo | Cambio | Propósito |
+|---|---|---|
+| | | |
+
 ## Estructura
 
 ```plaintext
@@ -47,6 +71,7 @@ misw-4103-monkey/
 ├── package.json
 ├── abp.cjs                           # lee la configuración de la aplicación bajo pruebas (.env)
 ├── cypress.config.js                 # aplicación a explorar y parámetros del monkey
+├── semillas.json                     # la semilla de cada integrante
 └── cypress/
     ├── e2e/monkey.cy.js              # ejecuta el presupuesto de acciones en orden aleatorio
     └── support/
