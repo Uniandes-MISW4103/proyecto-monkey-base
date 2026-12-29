@@ -1,5 +1,5 @@
 const { defineConfig } = require("cypress");
-// Settings of the application under test, from the repository's .env (see abp.cjs).
+// Settings of the application under test, from the repository's .env and .env.sesion (see abp.cjs).
 const abp = require("./abp.cjs");
 
 module.exports = defineConfig({
@@ -20,7 +20,7 @@ module.exports = defineConfig({
     // use abp.ABP_URL (and log in first, see monkey.cy.js).
     baseUrl: "https://angular-6-registration-login-example.stackblitz.io",
   },
-  // Cypress.expose("ABP_ADMIN_EMAIL"), etc. come from the repository's .env.
+  // Cypress.expose("ABP_ADMIN_EMAIL"), etc. come from the repository's .env.sesion.
   expose: {
     ...abp,
     seed: 0xf1ae533d,
