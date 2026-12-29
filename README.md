@@ -119,6 +119,10 @@ variables disponibles son `ABP_URL`, `ABP_RC_URL`, `ABP_ADMIN_NAME`, `ABP_ADMIN_
 fuera de un repositorio del proyecto (sin `.env`) se usan los valores por defecto de `abp.cjs`. `cypress.config.js` las agrega a `expose`, así que el monkey las lee con
 `Cypress.expose("ABP_ADMIN_EMAIL")`, sin copiarlas en el módulo.
 
+Las llaves propias del equipo (por ejemplo, `DIN_KEY` y `ALE_SEED`, de la generación de datos) van
+en `.env.secrets`, en la raíz del repositorio: no se versiona, y `abp.cjs` lo carga en las variables
+de entorno si existe.
+
 Para explorar Ghost:
 
 1. Cambien `e2e.baseUrl` por `abp.ABP_URL` en `cypress.config.js` y levanten la ABP
