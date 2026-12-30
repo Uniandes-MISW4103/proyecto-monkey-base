@@ -69,7 +69,7 @@ con qué cambiaron y su propósito. `README.md` y `semillas.json` no se listan.
 misw-4103-monkey/
 ├── .nvmrc
 ├── package.json
-├── abp.cjs                           # lee la configuración de la aplicación bajo pruebas (.env)
+├── abp.cjs                           # lee la configuración de la aplicación bajo pruebas (.env y .env.sesion)
 ├── cypress.config.js                 # aplicación a explorar y parámetros del monkey
 ├── semillas.json                     # la semilla de cada integrante
 └── cypress/
@@ -86,10 +86,11 @@ misw-4103-monkey/
 En `cypress.config.js`:
 
 - **`e2e.baseUrl`**: aplicación a explorar. Por defecto el demo
-  [angular-6-registration-login-example](https://angular-6-registration-login-example.stackblitz.io) alojado en StackBlitz, para que el monkey funcione
-  sin preparar nada; ver [Explorar la ABP](#explorar-la-abp).
-- **`expose`**: además de los parámetros del monkey, las variables `ABP_*` del `.env` (ver
-  [Explorar la ABP](#explorar-la-abp)).
+  [angular-6-registration-login-example](https://angular-6-registration-login-example.stackblitz.io)
+  alojado en StackBlitz, para que el monkey funcione sin preparar nada; ver [Explorar la
+  ABP](#explorar-la-abp).
+- **`expose`**: además de los parámetros del monkey, las variables `ABP_*` de `.env` y `.env.sesion`
+  (ver [Explorar la ABP](#explorar-la-abp)).
 - **`expose.seed`**: semilla de los números aleatorios: fija los eventos y los datos que escribe
   `smartInput`. Con la misma semilla, los mismos parámetros y la aplicación en el mismo estado, el
   monkey repite la misma secuencia de eventos, lo que permite reproducir un fallo.
@@ -112,12 +113,17 @@ sitio, porque Cypress hace fallar la ejecución al navegar a otro origen sin `cy
 
 ## Explorar la ABP
 
-La URL y el administrador de la aplicación bajo pruebas (ABP) están en el archivo `.env` de la raíz
-del repositorio, el mismo que usa `npm run abp:up` para desplegar Ghost; `abp.cjs` lo lee. Las
-variables disponibles son `ABP_URL`, `ABP_RC_URL`, `ABP_ADMIN_NAME`, `ABP_ADMIN_EMAIL` y
-`ABP_ADMIN_PASSWORD`. Una variable de entorno con el mismo nombre tiene prioridad sobre el `.env`;
-fuera de un repositorio del proyecto (sin `.env`) se usan los valores por defecto de `abp.cjs`. `cypress.config.js` las agrega a `expose`, así que el monkey las lee con
-`Cypress.expose("ABP_ADMIN_EMAIL")`, sin copiarlas en el módulo.
+La URL de la aplicación bajo pruebas (ABP) está en el archivo `.env` de la raíz del repositorio, y
+su administrador, en `.env.sesion`, los mismos que usa `npm run abp:up` para desplegar Ghost;
+`abp.cjs` los lee. Las variables disponibles son `ABP_URL`, `ABP_RC_URL`, `ABP_ADMIN_NAME`,
+`ABP_ADMIN_EMAIL` y `ABP_ADMIN_PASSWORD`. Una variable de entorno con el mismo nombre tiene
+prioridad sobre esos archivos; fuera de un repositorio del proyecto (sin `.env` ni `.env.sesion`) se
+usan los valores por defecto de `abp.cjs`. `cypress.config.js` las agrega a `expose`, así que el
+monkey las lee con `Cypress.expose("ABP_ADMIN_EMAIL")`, sin copiarlas en el módulo.
+
+Las llaves propias del equipo (por ejemplo, `DIN_KEY` y `ALE_SEED`, de la generación de datos) van
+en `.env.secrets`, en la raíz del repositorio: no se versiona, y `abp.cjs` lo carga en las variables
+de entorno si existe.
 
 Para explorar Ghost:
 
